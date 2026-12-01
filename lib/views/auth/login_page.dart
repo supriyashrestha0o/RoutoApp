@@ -31,6 +31,7 @@ class _LoginPageState extends State<LoginPage> {
   final email = TextEditingController();
   final password = TextEditingController();
   bool hidden = true;
+  bool signingIn = false;
 
   @override
   void dispose() {
@@ -39,26 +40,23 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  void login() {
-    if (!form.currentState!.validate()) return;
-
-    final account = AuthController.login(email.text, password.text);
-    if (account == null) {
-      notice(context, 'Incorrect email or password.');
-      return;
+  Future<void> login() async {
+    if (signingIn || !form.currentState!.validate()) return;
+    setState(() => signingIn = true);
+    try {
+      final profile = await AuthController.login(email.text, password.text);
+      if (!mounted) return;
+      if (profile == null || profile.journey == null) {
+        notice(context, 'Please finish setting up your profile.');
+        showPage(context, const PreviewSetup());
+        return;
+      }
+      showPage(context, GoogleLoadingPreview(next: (_) => SetupComplete(profile: profile)));
+    } catch (e) {
+      if (mounted) notice(context, e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => signingIn = false);
     }
-
-    final profile = account.profile;
-    if (profile == null || profile.journey == null) {
-      notice(context, 'Please finish setting up your profile.');
-      showPage(context, const PreviewSetup());
-      return;
-    }
-
-    showPage(
-      context,
-      GoogleLoadingPreview(next: (_) => SetupComplete(profile: profile)),
-    );
   }
 
   @override

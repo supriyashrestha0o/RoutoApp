@@ -25,6 +25,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   final password = TextEditingController();
   final confirmation = TextEditingController();
   bool hidden = true;
+  bool saving = false;
 
   @override
   void dispose() {
@@ -37,10 +38,18 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   bool get hasUppercase => RegExp(r'[A-Z]').hasMatch(password.text);
   bool get hasNumber => RegExp(r'[0-9]').hasMatch(password.text);
 
-  void createAccount() {
-    if (!form.currentState!.validate()) return;
-    AuthController.register(widget.email, password.text);
-    showPage(context, const PreviewSetup());
+  Future<void> createAccount() async {
+    if (saving || !form.currentState!.validate()) return;
+    setState(() => saving = true);
+    try {
+      await AuthController.register(widget.email, password.text);
+      if (!mounted) return;
+      showPage(context, const PreviewSetup());
+    } catch (e) {
+      if (mounted) notice(context, e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
   }
 
   @override
@@ -97,7 +106,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
       requirement('One uppercase letter', hasUppercase),
       requirement('One number', hasNumber),
       const SizedBox(height: 12),
-      PrimaryAction('Create Account', createAccount),
+      PrimaryAction(saving ? 'Creating Account...' : 'Create Account', createAccount),
     ],
   );
 

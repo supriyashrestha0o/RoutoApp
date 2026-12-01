@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:routo/controllers/ride_matching_controller.dart';
+import 'package:routo/controllers/auth_controller.dart';
 import 'package:routo/core/theme/app_colors.dart';
 import 'package:routo/core/utils/ui_helpers.dart';
 import 'package:routo/models/journey.dart';
@@ -374,13 +375,13 @@ class _DashboardState extends State<Dashboard> {
         .where(canShowChat)
         .map(
           (trip) => ListTile(
-            leading: !trip.freeRequest && trip.vehicle == 'Car'
+        leading: !trip.freeRequest && trip.vehicle == 'Car'
             ? const CircleAvatar(
           backgroundColor: mint,
           child: Icon(Icons.groups_outlined, color: forest),
         )
             : const ProfileAvatar(),
-            title: Text(ChatPage.titleFor(trip)),
+        title: Text(ChatPage.titleFor(trip)),
         subtitle: Text(
           trip.messages.isEmpty
               ? 'Start a conversation'
@@ -461,7 +462,10 @@ class _DashboardState extends State<Dashboard> {
     ),
   ];
 
-  void logout() => Navigator.of(context).popUntil((route) => route.isFirst);
+  Future<void> logout() async {
+    await AuthController.signOut();
+    if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+  }
 
   void showHistory() => showPage(
     context,
