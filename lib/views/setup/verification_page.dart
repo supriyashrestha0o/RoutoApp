@@ -14,6 +14,8 @@ class VerificationPage extends StatefulWidget {
 
   final StudentProfile profile;
 
+
+
   @override
   State<VerificationPage> createState() => _VerificationPageState();
 }

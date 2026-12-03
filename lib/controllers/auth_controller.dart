@@ -80,6 +80,9 @@ class AuthController {
     }
   }
 
+
+
+
   static Future<void> signOut() => _firebase.signOut();
   static User? get currentUser => _firebase.currentUser;
 }

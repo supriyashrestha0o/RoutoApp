@@ -43,3 +43,5 @@ double distanceBetween(double latA, double lonA, double latB, double lonB) {
               longitude;
   return 12742000 * math.asin(math.sqrt(a.clamp(0.0, 1.0)));
 }
+
+

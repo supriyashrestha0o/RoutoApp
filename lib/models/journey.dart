@@ -14,3 +14,4 @@ class Journey {
   final double? latitude;
   final double? longitude;
 }
+
