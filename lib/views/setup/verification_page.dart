@@ -150,6 +150,7 @@ class _VerificationPageState extends State<VerificationPage> {
     controller: controller,
     validator: validator,
     decoration: InputDecoration(
+      hintText: controller == license ? 'XX-XX-XXXXXXXX' : 'XX-XX-XX-XXXXX',
       filled: true,
       fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(
