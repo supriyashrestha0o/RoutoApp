@@ -447,7 +447,6 @@ class _DashboardState extends State<Dashboard> {
         Screen(
           title: 'Settings',
           children: [
-            const Text('Frontend preview'),
             PrimaryAction('Edit Journey', editJourney),
             PrimaryAction('Logout', logout, secondary: true),
           ],
